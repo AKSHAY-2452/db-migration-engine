@@ -1,0 +1,88 @@
+# Canonical to MS SQL Server Type Mappings
+
+# Integer types
+SMALL_INTEGER:
+  target: SMALLINT
+
+INTEGER:
+  target: INT
+
+BIG_INTEGER:
+  target: BIGINT
+
+# Decimal types
+DECIMAL:
+  target: DECIMAL({precision}, {scale})
+
+FLOAT:
+  target: REAL
+
+DOUBLE:
+  target: FLOAT
+
+# Boolean
+BOOLEAN:
+  target: BIT
+  notes: "SQL Server uses BIT for boolean values (0/1)"
+
+# String types
+STRING:
+  rules:
+    - if: length > 0 and length <= 8000
+      target: NVARCHAR({length})
+    - else:
+      target: NVARCHAR(MAX)
+
+# Date and time
+DATE:
+  target: DATE
+
+TIME:
+  target: TIME
+
+DATETIME:
+  target: DATETIME2
+  notes: "Using DATETIME2 for better precision and range"
+
+TIMESTAMP:
+  target: DATETIMEOFFSET
+  notes: "Using DATETIMEOFFSET for timezone support"
+
+# Binary
+BINARY:
+  rules:
+    - if: length > 0 and length <= 8000
+      target: VARBINARY({length})
+    - else:
+      target: VARBINARY(MAX)
+
+# JSON
+JSON:
+  target: NVARCHAR(MAX)
+  warning: "SQL Server 2016+ has JSON functions but stores as NVARCHAR(MAX)"
+  notes: "Requires SQL Server 2016 or later for JSON functions"
+
+# UUID
+UUID:
+  target: UNIQUEIDENTIFIER
+
+# System types (non-portable)
+SYSTEM_ROW_REF:
+  fallback: BIGINT IDENTITY(1,1)
+  warning: "ROWID/system row reference replaced with BIGINT IDENTITY; application logic must be updated"
+
+# Unknown types
+UNKNOWN:
+  fallback: NVARCHAR(MAX)
+  warning: "Unknown type mapped to NVARCHAR(MAX); manual review required"
+
+# DDL Generation Configuration
+ddl_config:
+  quote_style: brackets  # [table_name], [column_name]
+  auto_increment: IDENTITY({start}, 1)
+  pk_inline: true        # Include PK in CREATE TABLE
+  fk_inline: true        # Include FK in CREATE TABLE
+  constraint_naming: "fk_{table}_{column}"
+  identifier_case: as_is  # preserve_case, uppercase, lowercase
+  default_charset: utf8
+  engine: null  # Not applicable for SQL Server

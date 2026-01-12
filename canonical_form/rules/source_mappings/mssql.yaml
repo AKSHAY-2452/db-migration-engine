@@ -1,0 +1,172 @@
+# MS SQL Server to Canonical Type Mappings
+
+# Integer types
+TINYINT:
+  canonical: SMALL_INTEGER
+
+SMALLINT:
+  canonical: SMALL_INTEGER
+
+INT:
+  canonical: INTEGER
+
+INTEGER:
+  canonical: INTEGER
+
+BIGINT:
+  canonical: BIG_INTEGER
+
+# Decimal types
+DECIMAL:
+  canonical: DECIMAL
+  metadata:
+    precision: precision
+    scale: scale
+
+NUMERIC:
+  canonical: DECIMAL
+  metadata:
+    precision: precision
+    scale: scale
+
+MONEY:
+  canonical: DECIMAL
+  metadata:
+    precision: 19
+    scale: 4
+  warning: "MONEY type converted to DECIMAL(19,4)"
+
+SMALLMONEY:
+  canonical: DECIMAL
+  metadata:
+    precision: 10
+    scale: 4
+  warning: "SMALLMONEY type converted to DECIMAL(10,4)"
+
+# Floating point
+REAL:
+  canonical: FLOAT
+
+FLOAT:
+  canonical: DOUBLE
+
+# Boolean/Bit
+BIT:
+  canonical: BOOLEAN
+
+# String types
+VARCHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+NVARCHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+CHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+NCHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+TEXT:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  warning: "TEXT is deprecated in SQL Server; consider using VARCHAR(MAX)"
+
+NTEXT:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  warning: "NTEXT is deprecated in SQL Server; consider using NVARCHAR(MAX)"
+
+# Date and time
+DATE:
+  canonical: DATE
+
+TIME:
+  canonical: TIME
+
+DATETIME:
+  canonical: DATETIME
+
+DATETIME2:
+  canonical: DATETIME
+  notes: "More precise than DATETIME"
+
+SMALLDATETIME:
+  canonical: DATETIME
+  warning: "SMALLDATETIME has limited range and precision"
+
+DATETIMEOFFSET:
+  canonical: TIMESTAMP
+  notes: "Includes timezone offset"
+
+# Binary
+BINARY:
+  canonical: BINARY
+  metadata:
+    length: length
+
+VARBINARY:
+  canonical: BINARY
+  metadata:
+    length: length
+
+IMAGE:
+  canonical: BINARY
+  metadata:
+    length: unlimited
+  warning: "IMAGE is deprecated in SQL Server; consider using VARBINARY(MAX)"
+
+# GUID
+UNIQUEIDENTIFIER:
+  canonical: UUID
+
+# XML
+XML:
+  canonical: STRING
+  portability: PARTIAL
+  warning: "XML type converted to string; XML validation may be lost"
+
+# SQL Server specific types (non-portable)
+TIMESTAMP:
+  canonical: BINARY
+  metadata:
+    length: 8
+  portability: NON_PORTABLE
+  warning: "SQL Server TIMESTAMP is a rowversion, not a date/time type"
+
+ROWVERSION:
+  canonical: BINARY
+  metadata:
+    length: 8
+  portability: NON_PORTABLE
+  warning: "ROWVERSION is SQL Server-specific"
+
+HIERARCHYID:
+  canonical: STRING
+  portability: NON_PORTABLE
+  warning: "HIERARCHYID is SQL Server-specific; converted to string"
+
+GEOGRAPHY:
+  canonical: BINARY
+  portability: NON_PORTABLE
+  warning: "GEOGRAPHY is SQL Server-specific spatial type"
+
+GEOMETRY:
+  canonical: BINARY
+  portability: NON_PORTABLE
+  warning: "GEOMETRY is SQL Server-specific spatial type"
+
+SQL_VARIANT:
+  canonical: STRING
+  portability: NON_PORTABLE
+  warning: "SQL_VARIANT is SQL Server-specific; converted to string"

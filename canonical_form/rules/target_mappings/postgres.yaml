@@ -1,0 +1,80 @@
+# Canonical to PostgreSQL Type Mappings
+
+# Integer types
+SMALL_INTEGER:
+  target: SMALLINT
+
+INTEGER:
+  target: INTEGER
+
+BIG_INTEGER:
+  target: BIGINT
+
+# Decimal types
+DECIMAL:
+  target: NUMERIC({precision}, {scale})
+
+FLOAT:
+  target: REAL
+
+DOUBLE:
+  target: DOUBLE PRECISION
+
+# Boolean
+BOOLEAN:
+  target: BOOLEAN
+
+# String types
+STRING:
+  rules:
+    - if: length > 0 and length <= 10485760
+      target: VARCHAR({length})
+    - else:
+      target: TEXT
+
+# Date and time
+DATE:
+  target: DATE
+
+TIME:
+  target: TIME
+
+DATETIME:
+  target: TIMESTAMP WITHOUT TIME ZONE
+
+TIMESTAMP:
+  target: TIMESTAMP WITH TIME ZONE
+
+# Binary
+BINARY:
+  target: BYTEA
+
+# JSON
+JSON:
+  target: JSONB
+  notes: "Using JSONB for better performance"
+
+# UUID
+UUID:
+  target: UUID
+
+# System types (non-portable)
+SYSTEM_ROW_REF:
+  fallback: BIGINT
+  warning: "ROWID/system row reference replaced with BIGINT serial; application logic must be updated"
+
+# Unknown types
+UNKNOWN:
+  fallback: TEXT
+  warning: "Unknown type mapped to TEXT; manual review required"
+
+# DDL Generation Configuration
+ddl_config:
+  quote_style: double_quote  # "table_name", "column_name"
+  auto_increment: BIGSERIAL
+  pk_inline: true            # Include PK in CREATE TABLE
+  fk_inline: true            # Include FK in CREATE TABLE
+  constraint_naming: "fk_{table}_{column}"
+  identifier_case: as_is      # preserve_case, uppercase, lowercase
+  default_charset: utf8
+  engine: null  # Not applicable for PostgreSQL

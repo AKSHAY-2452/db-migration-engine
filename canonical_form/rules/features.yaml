@@ -1,0 +1,151 @@
+# Feature Portability Classification Matrix
+#
+# This file defines the portability level of various database features
+# across different database systems.
+#
+# Portability levels:
+#   - PORTABLE: Feature works consistently across all major databases
+#   - PARTIAL: Feature exists but implementation varies by database
+#   - NON_PORTABLE: Feature is specific to one database system
+
+# Constraints
+PRIMARY_KEY:
+  portability: PORTABLE
+  notes: "Supported by all major databases"
+
+FOREIGN_KEY:
+  portability: PORTABLE
+  notes: "Supported by all major databases"
+
+UNIQUE:
+  portability: PORTABLE
+  notes: "Supported by all major databases"
+
+NOT_NULL:
+  portability: PORTABLE
+  notes: "Supported by all major databases"
+
+DEFAULT:
+  portability: PORTABLE
+  notes: "Supported by all major databases"
+
+CHECK:
+  portability: PARTIAL
+  notes: "Check constraint syntax varies by database; MySQL 8.0.16+ only"
+
+# Indexes
+INDEX:
+  portability: PORTABLE
+  notes: "Basic indexes are portable"
+
+UNIQUE_INDEX:
+  portability: PORTABLE
+  notes: "Unique indexes are portable"
+
+BTREE_INDEX:
+  portability: PORTABLE
+  notes: "B-tree indexes are widely supported"
+
+HASH_INDEX:
+  portability: PARTIAL
+  notes: "Hash indexes not supported in all databases"
+
+FUNCTIONAL_INDEX:
+  portability: PARTIAL
+  notes: "Functional/expression indexes syntax varies"
+
+PARTIAL_INDEX:
+  portability: PARTIAL
+  notes: "Partial/filtered indexes not supported in MySQL"
+
+# Oracle-specific features
+ROWID:
+  portability: NON_PORTABLE
+  notes: "Oracle-specific system column; no direct equivalent"
+
+ROWNUM:
+  portability: NON_PORTABLE
+  notes: "Oracle-specific; use LIMIT/OFFSET or ROW_NUMBER() instead"
+
+PARTITION:
+  portability: NON_PORTABLE
+  notes: "Partitioning syntax and capabilities vary significantly"
+
+SUBPARTITION:
+  portability: NON_PORTABLE
+  notes: "Subpartitioning is Oracle-specific"
+
+BITMAP_INDEX:
+  portability: NON_PORTABLE
+  notes: "Oracle-specific index type"
+
+# Triggers and procedures
+TRIGGER:
+  portability: NON_PORTABLE
+  notes: "Trigger syntax varies significantly across databases"
+
+PROCEDURE:
+  portability: NON_PORTABLE
+  notes: "Stored procedure syntax is database-specific"
+
+FUNCTION:
+  portability: NON_PORTABLE
+  notes: "User-defined function syntax is database-specific"
+
+# Sequences
+SEQUENCE:
+  portability: PARTIAL
+  notes: "Sequences supported in PostgreSQL and Oracle; MySQL uses AUTO_INCREMENT"
+
+AUTO_INCREMENT:
+  portability: PARTIAL
+  notes: "MySQL/MariaDB specific; PostgreSQL uses SERIAL/SEQUENCES"
+
+SERIAL:
+  portability: PARTIAL
+  notes: "PostgreSQL specific; equivalent to AUTO_INCREMENT"
+
+# Advanced features
+MATERIALIZED_VIEW:
+  portability: PARTIAL
+  notes: "Supported in PostgreSQL and Oracle; not in MySQL"
+
+VIEW:
+  portability: PORTABLE
+  notes: "Standard views are portable, but syntax may vary"
+
+# Data types
+ARRAY:
+  portability: NON_PORTABLE
+  notes: "PostgreSQL-specific; not supported in Oracle or MySQL"
+
+ENUM:
+  portability: NON_PORTABLE
+  notes: "MySQL and PostgreSQL have different enum implementations"
+
+JSON:
+  portability: PARTIAL
+  notes: "JSON support varies; JSONB is PostgreSQL-specific"
+
+XML:
+  portability: PARTIAL
+  notes: "XML support varies significantly across databases"
+
+SPATIAL:
+  portability: PARTIAL
+  notes: "Spatial types and functions vary by database"
+
+# Inheritance
+TABLE_INHERITANCE:
+  portability: NON_PORTABLE
+  notes: "PostgreSQL-specific feature"
+
+# Full-text search
+FULLTEXT_INDEX:
+  portability: PARTIAL
+  notes: "Full-text search syntax and capabilities vary"
+
+# Query hints
+HINT:
+  portability: NON_PORTABLE
+  notes: "Query hints are database-specific"

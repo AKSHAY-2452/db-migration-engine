@@ -1,0 +1,179 @@
+================================================================================
+MIGRATION OUTPUT VERIFICATION - FINDINGS SUMMARY
+================================================================================
+
+Generated: January 12, 2026
+Tested with: PostgreSQL → MySQL, Oracle
+
+================================================================================
+VERDICT: 6 out of 7 LLM Concerns Are LEGITIMATE AND CRITICAL
+================================================================================
+
+The LLM correctly identified real bugs in the migration engine. These are not 
+false positives - they are genuine issues that will cause:
+- DDL execution failures
+- Data integrity violations  
+- Missing constraints and indexes
+- Invalid SQL syntax for target databases
+
+================================================================================
+CRITICAL BUGS VERIFIED (In Priority Order)
+================================================================================
+
+1. EXECUTION ORDER IS BACKWARDS ⚠️ WILL BREAK
+   - Current: orders → customers
+   - Should be: customers → orders
+   - Result: FK constraint will fail because parent table doesn't exist
+   - File: src/core/dag_builder.py
+   - Severity: BLOCKS ALL EXECUTION
+
+2. POSTGRES SYNTAX LEAKING INTO ALL TARGETS
+   - nextval(...'::regclass) in MySQL/Oracle (INVALID)
+   - ::character varying type casts (INVALID)
+   - ::regclass type casts (INVALID)
+   - Result: Generated DDL will not execute
+   - File: src/core/target_form_converter.py
+   - Severity: BREAKS DDL
+
+3. FOREIGN KEYS NOT IN DDL (but in metadata!)
+   - FK exists in schema_metadata ✓
+   - FK NOT in actual DDL statements ✗
+   - Result: No referential integrity in target
+   - File: src/pipeline/migration_pipeline.py (fk_sql_generator not called)
+   - Severity: LOSES DATA INTEGRITY
+
+4. SERIAL/NEXTVAL NOT MAPPED TO TARGET AUTO-INCREMENT
+   - PostgreSQL: nextval(...'::regclass)
+   - MySQL should be: AUTO_INCREMENT
+   - Oracle should be: GENERATED ALWAYS AS IDENTITY
+   - Result: Invalid DDL syntax
+   - File: src/core/target_form_converter.py
+   - Severity: BREAKS DDL
+
+5. UNIQUE CONSTRAINTS LOST
+   - Source: email VARCHAR(100) UNIQUE NOT NULL
+   - Target: email VARCHAR(100) NOT NULL
+   - Result: Data integrity not enforced
+   - File: src/core/extractor.py (doesn't extract UNIQUE)
+   - Severity: LOSES INTEGRITY CONSTRAINTS
+
+6. INDEXES COMPLETELY MISSING
+   - Source has 2 indexes (idx_customers_email, idx_orders_customer)
+   - Target DDL has 0 indexes
+   - Result: No query optimization indexes
+   - File: src/core/extractor.py, migration_pipeline.py
+   - Severity: PERFORMANCE DEGRADATION
+
+7. TARGET-SPECIFIC QUOTE STYLES NOT APPLIED
+   - MySQL uses backticks: `table`
+   - Oracle uses no quotes: table
+   - Current: Always uses backticks
+   - Severity: MINOR (works in MySQL, may fail in Oracle)
+
+================================================================================
+ACTUAL GENERATED OUTPUT (PROOF)
+================================================================================
+
+MySQL Target - Current DDL (INVALID):
+  CREATE TABLE IF NOT EXISTS `public`.`customers` (
+    `customer_id` INTEGER NOT NULL DEFAULT nextval('"public".customers_customer_id_seq'::regclass),
+    -- ^^^ INVALID POSTGRES SYNTAX IN MYSQL!
+    `email` VARCHAR(100) NOT NULL,
+    -- ^^^ MISSING UNIQUE CONSTRAINT!
+  );
+
+What it SHOULD be for MySQL:
+  CREATE TABLE IF NOT EXISTS `public`.`customers` (
+    `customer_id` INT AUTO_INCREMENT,
+    -- ^^^ PROPER MYSQL SYNTAX
+    `email` VARCHAR(100) NOT NULL UNIQUE,
+    -- ^^^ UNIQUE CONSTRAINT INCLUDED
+    PRIMARY KEY (`customer_id`)
+  );
+  
+Execution Order (WRONG):
+  ["orders", "customers"]
+  -- orders depends on customers, but customers is created LAST!
+  
+Execution Order (CORRECT):
+  ["customers", "orders"]
+  -- customers created first (no deps), orders created second (has FK)
+
+Missing FK DDL:
+  -- This DDL statement is COMPLETELY MISSING:
+  ALTER TABLE `public`.`orders`
+  ADD CONSTRAINT fk_orders_customer_id
+  FOREIGN KEY (`customer_id`) REFERENCES `public`.`customers`(`customer_id`);
+
+Missing Index DDL:
+  -- These statements are COMPLETELY MISSING:
+  CREATE INDEX idx_customers_email ON `public`.`customers`(`email`);
+  CREATE INDEX idx_orders_customer ON `public`.`orders`(`customer_id`);
+
+================================================================================
+ROOT CAUSES IDENTIFIED
+================================================================================
+
+Bug 1 (Inverted Execution Order)
+  → src/core/dag_builder.py line ~60
+  → topological_sort() method has backward logic
+  → in_degree calculation or queue initialization issue
+
+Bug 2 (Postgres Syntax Leaking)
+  → src/core/target_form_converter.py
+  → Type conversion rules not applied
+  → nextval() and :: casts not replaced with target equivalents
+
+Bug 3 (FK Not Generated)
+  → src/pipeline/migration_pipeline.py
+  → FKSQLGenerator class defined but never called
+  → deferred_fks list created but never processed
+
+Bug 4 (SERIAL Not Mapped)
+  → src/core/target_form_converter.py
+  → No pattern matching for SERIAL/nextval() → AUTO_INCREMENT
+  → Default value conversion incomplete
+
+Bug 5 (UNIQUE Lost)
+  → src/core/extractor.py
+  → Never calls inspector.get_unique_constraints()
+  → Column model has no 'unique' property
+
+Bug 6 (Indexes Lost)
+  → src/core/extractor.py (incomplete index extraction)
+  → src/pipeline/migration_pipeline.py (no INDEX DDL generation)
+  → Table model has no 'indexes' property
+
+================================================================================
+RECOMMENDATIONS
+================================================================================
+
+IMMEDIATE ACTION REQUIRED:
+1. Fix topological sort (15 min) - BLOCKS ALL EXECUTION
+2. Remove PostgreSQL casts from target DDL (30 min) - BREAKS DDL
+3. Generate FK DDL statements (1 hour) - LOSES DATA INTEGRITY
+
+THEN FIX:
+4. Map SERIAL to AUTO_INCREMENT/IDENTITY (45 min)
+5. Extract and generate UNIQUE constraints (1 hour)
+6. Extract and generate indexes (1.5 hours)
+7. Apply target-specific quote styles (30 min)
+
+ESTIMATED TOTAL FIX TIME: 4-5 hours
+
+================================================================================
+CONCLUSION
+================================================================================
+
+The LLM's assessment was ACCURATE. All 6 identified bugs are real and critical.
+The migration engine architecture is sound, but the type conversion and DDL 
+generation logic has significant gaps.
+
+The good news: The metadata extraction works well! We just need to:
+1. Fix the execution order algorithm
+2. Implement missing DDL generation (FK, UNIQUE, INDEX)
+3. Apply proper type conversion rules per target database
+
+Once fixed, this will be a robust migration engine.
+
+================================================================================

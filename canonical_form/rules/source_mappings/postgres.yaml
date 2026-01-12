@@ -1,0 +1,223 @@
+# PostgreSQL to Canonical Type Mappings
+
+# Integer types
+SMALLINT:
+  canonical: SMALL_INTEGER
+
+INTEGER:
+  canonical: INTEGER
+
+INT:
+  canonical: INTEGER
+
+BIGINT:
+  canonical: BIG_INTEGER
+
+# Numeric/Decimal types
+NUMERIC:
+  canonical: DECIMAL
+  metadata:
+    precision: precision
+    scale: scale
+
+DECIMAL:
+  canonical: DECIMAL
+  metadata:
+    precision: precision
+    scale: scale
+
+# Floating point
+REAL:
+  canonical: FLOAT
+
+DOUBLE PRECISION:
+  canonical: DOUBLE
+
+FLOAT:
+  canonical: DOUBLE
+
+# String types
+VARCHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+CHARACTER VARYING:
+  canonical: STRING
+  metadata:
+    length: length
+
+CHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+CHARACTER:
+  canonical: STRING
+  metadata:
+    length: length
+
+TEXT:
+  canonical: STRING
+  metadata:
+    length: unlimited
+
+# Boolean
+BOOLEAN:
+  canonical: BOOLEAN
+
+BOOL:
+  canonical: BOOLEAN
+
+# Bit strings
+BIT:
+  canonical: STRING
+  metadata:
+    length: length
+  warning: "BIT type converted to STRING; consider using BOOLEAN for single bit or BYTEA for bit strings"
+
+BIT VARYING:
+  canonical: STRING
+  metadata:
+    length: length
+  warning: "BIT VARYING converted to STRING; consider using BYTEA for variable-length bit strings"
+
+VARBIT:
+  canonical: STRING
+  metadata:
+    length: length
+  warning: "VARBIT converted to STRING; consider using BYTEA for variable-length bit strings"
+
+# Date and time
+DATE:
+  canonical: DATE
+
+TIME:
+  canonical: TIME
+
+TIMESTAMP:
+  canonical: TIMESTAMP
+
+TIMESTAMPTZ:
+  canonical: TIMESTAMP
+  notes: "Timezone-aware timestamp"
+
+TIMESTAMP WITH TIME ZONE:
+  canonical: TIMESTAMP
+  notes: "Timezone-aware timestamp"
+
+TIMESTAMP WITHOUT TIME ZONE:
+  canonical: DATETIME
+
+INTERVAL:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "INTERVAL is PostgreSQL-specific; converted to STRING representation"
+
+# Binary
+BYTEA:
+  canonical: BINARY
+  metadata:
+    length: unlimited
+
+# UUID
+UUID:
+  canonical: UUID
+  portability: PARTIAL
+
+# JSON
+JSON:
+  canonical: JSON
+  portability: PARTIAL
+
+JSONB:
+  canonical: JSON
+  portability: PARTIAL
+  warning: "JSONB is PostgreSQL-specific; binary storage format may not be preserved"
+
+# Arrays (special handling)
+ARRAY:
+  canonical: STRING
+  portability: NON_PORTABLE
+  warning: "PostgreSQL arrays are not portable; serialized as string"
+
+# Money type
+MONEY:
+  canonical: DECIMAL
+  metadata:
+    precision: 19
+    scale: 2
+  warning: "MONEY type converted to DECIMAL(19,2); locale-specific formatting will be lost"
+
+# XML type
+XML:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: PARTIAL
+  warning: "XML type converted to STRING; XML validation may be lost"
+
+# Range types
+DATERANGE:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "DATERANGE is PostgreSQL-specific; converted to STRING representation"
+
+INT4RANGE:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "INT4RANGE is PostgreSQL-specific; converted to STRING representation"
+
+INT8RANGE:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "INT8RANGE is PostgreSQL-specific; converted to STRING representation"
+
+NUMRANGE:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "NUMRANGE is PostgreSQL-specific; converted to STRING representation"
+
+TSRANGE:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "TSRANGE is PostgreSQL-specific; converted to STRING representation"
+
+TSTZRANGE:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "TSTZRANGE is PostgreSQL-specific; converted to STRING representation"
+
+# Time without time zone
+TIME WITHOUT TIME ZONE:
+  canonical: TIME
+
+# Specific user-defined types (add your custom types here)
+ORDER_STATUS:
+  canonical: STRING
+  metadata:
+    length: 50
+  portability: NON_PORTABLE
+  warning: "Enum type ORDER_STATUS converted to STRING; enum constraints will be lost"
+
+# User-defined types (enums, composite types, etc.)
+USER-DEFINED:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  portability: NON_PORTABLE
+  warning: "User-defined type converted to STRING; enum constraints and custom logic will be lost"

@@ -1,0 +1,88 @@
+# Canonical to MySQL Type Mappings
+
+# Integer types
+SMALL_INTEGER:
+  target: SMALLINT
+
+INTEGER:
+  target: INT
+
+BIG_INTEGER:
+  target: BIGINT
+
+# Decimal types
+DECIMAL:
+  target: DECIMAL({precision}, {scale})
+
+FLOAT:
+  target: FLOAT
+
+DOUBLE:
+  target: DOUBLE
+
+# Boolean
+BOOLEAN:
+  target: TINYINT(1)
+  notes: "MySQL uses TINYINT(1) for boolean values"
+
+# String types
+STRING:
+  rules:
+    - if: length > 0 and length <= 65535
+      target: VARCHAR({length})
+    - else:
+      target: LONGTEXT
+
+# Date and time
+DATE:
+  target: DATE
+
+TIME:
+  target: TIME
+
+DATETIME:
+  target: DATETIME
+
+TIMESTAMP:
+  target: TIMESTAMP
+  warning: "MySQL TIMESTAMP has different range and timezone behavior than PostgreSQL"
+
+# Binary
+BINARY:
+  rules:
+    - if: length > 0 and length <= 65535
+      target: VARBINARY({length})
+    - else:
+      target: LONGBLOB
+
+# JSON (MySQL 5.7+)
+JSON:
+  target: JSON
+  notes: "Requires MySQL 5.7 or later"
+
+# UUID
+UUID:
+  target: CHAR(36)
+  warning: "UUID stored as CHAR(36); no native UUID type in MySQL"
+
+# System types (non-portable)
+SYSTEM_ROW_REF:
+  fallback: BIGINT AUTO_INCREMENT
+  warning: "ROWID/system row reference replaced with BIGINT AUTO_INCREMENT; application logic must be updated"
+
+# Unknown types
+UNKNOWN:
+  fallback: LONGTEXT
+  warning: "Unknown type mapped to LONGTEXT; manual review required"
+
+# DDL Generation Configuration
+ddl_config:
+  quote_style: backtick  # `table_name`, `column_name`
+  auto_increment: AUTO_INCREMENT
+  pk_inline: true        # Include PK in CREATE TABLE
+  fk_inline: true        # Include FK in CREATE TABLE
+  constraint_naming: "fk_{table}_{column}"
+  identifier_case: as_is  # preserve_case, uppercase, lowercase
+  default_charset: utf8mb4
+  default_collation: utf8mb4_unicode_ci
+  engine: InnoDB

@@ -1,0 +1,55 @@
+# Default Migration Policy Template
+#
+# This policy controls what transformations are allowed during schema migration.
+# Policies can be overridden when calling convert_schema().
+
+# Allow non-portable features
+# If false, migration will be blocked if non-portable features are detected
+allow_non_portable: false
+
+# Features that require explicit approval
+# Migration will be blocked if these features are present, requiring manual review
+require_approval_for:
+  - SYSTEM_ROW_REF  # Oracle ROWID and similar system references
+  - PARTITION       # Table partitioning
+  - TRIGGER         # Triggers (require manual porting)
+  - PROCEDURE       # Stored procedures
+  - FUNCTION        # User-defined functions
+  - BITMAP_INDEX    # Oracle bitmap indexes
+  - ARRAY           # PostgreSQL arrays
+  - ENUM            # Enum types
+
+# Strict mode
+# If true, any blocker will cause the entire migration to fail
+# If false, blockers are returned but migration continues
+strict_mode: true
+
+# Action on missing transformation rule
+# Options: FAIL, WARN, IGNORE
+# FAIL: Stop migration if a type/feature has no rule
+# WARN: Continue but add a warning
+# IGNORE: Continue silently
+on_missing_rule: FAIL
+
+# Action on data loss warnings
+# Some transformations may result in data loss (e.g., precision reduction)
+# Options: BLOCK, WARN, ALLOW
+on_potential_data_loss: WARN
+
+# Validation options
+validate_foreign_keys: true
+validate_unique_constraints: true
+validate_check_constraints: true
+
+# DDL generation options
+idempotent_ddl: true  # Generate DDL that can be run multiple times
+include_comments: true
+include_indexes: true
+include_foreign_keys: true
+
+# Naming conventions (optional)
+# If specified, will validate and optionally transform names
+naming:
+  max_identifier_length: null  # null = use database default
+  case_sensitivity: preserve   # preserve, uppercase, lowercase
+  validate_keywords: true      # Warn if identifiers are reserved keywords

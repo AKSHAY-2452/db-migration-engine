@@ -1,0 +1,92 @@
+# Canonical to Oracle Type Mappings
+
+# Integer types
+SMALL_INTEGER:
+  target: NUMBER(4)
+
+INTEGER:
+  target: NUMBER(9)
+
+BIG_INTEGER:
+  target: NUMBER(18)
+
+# Decimal types
+DECIMAL:
+  target: NUMBER({precision}, {scale})
+
+FLOAT:
+  target: BINARY_FLOAT
+
+DOUBLE:
+  target: BINARY_DOUBLE
+
+# Boolean (Oracle doesn't have native boolean in tables)
+BOOLEAN:
+  target: NUMBER(1)
+  warning: "Oracle doesn't have native BOOLEAN in tables; using NUMBER(1) where 0=false, 1=true"
+  notes: "Application logic should enforce 0/1 values"
+
+# String types
+STRING:
+  rules:
+    - if: length > 0 and length <= 4000
+      target: VARCHAR2({length})
+    - else:
+      target: CLOB
+
+# Date and time
+DATE:
+  target: DATE
+  notes: "Oracle DATE includes time component"
+
+TIME:
+  target: DATE
+  warning: "Oracle doesn't have separate TIME type; using DATE"
+
+DATETIME:
+  target: DATE
+  notes: "Oracle DATE includes both date and time"
+
+TIMESTAMP:
+  target: TIMESTAMP
+
+# Binary
+BINARY:
+  rules:
+    - if: length > 0 and length <= 2000
+      target: RAW({length})
+    - else:
+      target: BLOB
+
+# JSON (Oracle 12c+)
+JSON:
+  target: CLOB
+  warning: "Storing JSON as CLOB; Oracle 21c has native JSON type but using CLOB for compatibility"
+  notes: "Consider using IS JSON constraint for validation"
+
+# UUID
+UUID:
+  target: VARCHAR2(36)
+  warning: "Oracle doesn't have native UUID; using VARCHAR2(36)"
+  notes: "Store as hyphenated string format (8-4-4-4-12)"
+
+# System types (non-portable)
+SYSTEM_ROW_REF:
+  fallback: NUMBER(18)
+  warning: "Converting system row reference to NUMBER(18); original ROWID semantics lost"
+
+# Unknown types
+UNKNOWN:
+  fallback: CLOB
+  warning: "Unknown type mapped to CLOB; manual review required"
+
+# DDL Generation Configuration
+ddl_config:
+  quote_style: none  # Oracle defaults to uppercase unquoted identifiers
+  auto_increment: GENERATED ALWAYS AS IDENTITY
+  pk_inline: true    # Include PK in CREATE TABLE
+  fk_inline: true    # Include FK in CREATE TABLE
+  constraint_naming: "fk_{table}_{column}"
+  identifier_case: uppercase  # Oracle defaults to uppercase
+  default_charset: utf8
+  engine: null  # Not applicable for Oracle

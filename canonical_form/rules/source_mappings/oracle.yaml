@@ -1,0 +1,110 @@
+# Oracle to Canonical Type Mappings
+
+# NUMBER types
+NUMBER:
+  rules:
+    - if: scale == 0 and precision <= 4
+      canonical: SMALL_INTEGER
+    - if: scale == 0 and precision <= 9
+      canonical: INTEGER
+    - if: scale == 0 and precision > 9
+      canonical: BIG_INTEGER
+    - if: scale > 0
+      canonical: DECIMAL
+      metadata:
+        precision: precision
+        scale: scale
+    - else:
+      canonical: DECIMAL
+
+# String types
+VARCHAR2:
+  canonical: STRING
+  metadata:
+    length: length
+
+NVARCHAR2:
+  canonical: STRING
+  metadata:
+    length: length
+  warning: "NVARCHAR2 converted to regular string; character set handling may differ"
+
+CHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+NCHAR:
+  canonical: STRING
+  metadata:
+    length: length
+  warning: "NCHAR converted to regular string; character set handling may differ"
+
+CLOB:
+  canonical: STRING
+  metadata:
+    length: unlimited
+
+NCLOB:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  warning: "NCLOB converted to regular string; character set handling may differ"
+
+# Date and time types
+DATE:
+  canonical: DATETIME
+  notes: "Oracle DATE includes time component"
+
+TIMESTAMP:
+  canonical: TIMESTAMP
+
+# Binary types
+BLOB:
+  canonical: BINARY
+  metadata:
+    length: unlimited
+
+RAW:
+  canonical: BINARY
+  metadata:
+    length: length
+
+LONG RAW:
+  canonical: BINARY
+  metadata:
+    length: unlimited
+  warning: "LONG RAW is deprecated in Oracle; consider using BLOB"
+
+# Floating point
+FLOAT:
+  canonical: DOUBLE
+
+BINARY_FLOAT:
+  canonical: FLOAT
+
+BINARY_DOUBLE:
+  canonical: DOUBLE
+
+# Special Oracle types
+ROWID:
+  canonical: SYSTEM_ROW_REF
+  portability: NON_PORTABLE
+  warning: "ROWID is Oracle-specific and cannot be directly migrated"
+
+UROWID:
+  canonical: SYSTEM_ROW_REF
+  portability: NON_PORTABLE
+  warning: "UROWID is Oracle-specific and cannot be directly migrated"
+
+# XML and JSON
+XMLTYPE:
+  canonical: STRING
+  metadata:
+    length: unlimited
+  warning: "XMLTYPE converted to string; XML validation may be lost"
+
+# Oracle 21c JSON
+JSON:
+  canonical: JSON
+  portability: PARTIAL

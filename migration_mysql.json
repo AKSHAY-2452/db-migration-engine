@@ -1,0 +1,117 @@
+{
+  "ddl_statements": [
+    {
+      "statement_type": "CREATE_TABLE",
+      "database": "Database",
+      "schema": "public",
+      "table": "customers",
+      "statement": "CREATE TABLE IF NOT EXISTS `public`.`customers` (\n`customer_id` INTEGER NOT NULL DEFAULT nextval('\"public\".customers_customer_id_seq'::regclass),\n`customer_name` VARCHAR(100) NOT NULL,\n`email` VARCHAR(100) NOT NULL,\n`phone` VARCHAR(20),\n`created_at` TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (`customer_id`)\n);",
+      "execution_order": 0,
+      "dependencies": []
+    },
+    {
+      "statement_type": "CREATE_TABLE",
+      "database": "Database",
+      "schema": "public",
+      "table": "orders",
+      "statement": "CREATE TABLE IF NOT EXISTS `public`.`orders` (\n`order_id` INTEGER NOT NULL DEFAULT nextval('\"public\".orders_order_id_seq'::regclass),\n`customer_id` INTEGER NOT NULL,\n`order_date` DATE NOT NULL,\n`total_amount` NUMERIC(10, 2),\n`status` VARCHAR(20)  DEFAULT 'pending'::character varying,\n`created_at` TIMESTAMP  DEFAULT CURRENT_TIMESTAMP,\n    PRIMARY KEY (`order_id`)\n);",
+      "execution_order": 1,
+      "dependencies": []
+    }
+  ],
+  "source_db_type": "postgres",
+  "target_db_type": "mysql",
+  "schema_count": 1,
+  "table_count": 2,
+  "schema_metadata": {
+    "public": {
+      "tables": [
+        {
+          "name": "customers",
+          "columns": [
+            {
+              "name": "customer_id",
+              "type": "INTEGER",
+              "nullable": false
+            },
+            {
+              "name": "customer_name",
+              "type": "VARCHAR(100)",
+              "nullable": false
+            },
+            {
+              "name": "email",
+              "type": "VARCHAR(100)",
+              "nullable": false
+            },
+            {
+              "name": "phone",
+              "type": "VARCHAR(20)",
+              "nullable": true
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "nullable": true
+            }
+          ],
+          "primary_key": [
+            "customer_id"
+          ],
+          "foreign_keys": []
+        },
+        {
+          "name": "orders",
+          "columns": [
+            {
+              "name": "order_id",
+              "type": "INTEGER",
+              "nullable": false
+            },
+            {
+              "name": "customer_id",
+              "type": "INTEGER",
+              "nullable": false
+            },
+            {
+              "name": "order_date",
+              "type": "DATE",
+              "nullable": false
+            },
+            {
+              "name": "total_amount",
+              "type": "NUMERIC(10, 2)",
+              "nullable": true
+            },
+            {
+              "name": "status",
+              "type": "VARCHAR(20)",
+              "nullable": true
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "nullable": true
+            }
+          ],
+          "primary_key": [
+            "order_id"
+          ],
+          "foreign_keys": [
+            {
+              "column": "customer_id",
+              "references": "public.customers.customer_id"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "execution_order": [
+    "orders",
+    "customers"
+  ],
+  "circular_dependencies": [],
+  "errors": [],
+  "warnings": []
+}

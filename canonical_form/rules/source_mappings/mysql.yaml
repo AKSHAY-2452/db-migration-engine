@@ -1,0 +1,163 @@
+# MySQL to Canonical Type Mappings
+
+# Integer types
+TINYINT:
+  rules:
+    - if: length == 1
+      canonical: BOOLEAN
+    - else:
+      canonical: SMALL_INTEGER
+
+SMALLINT:
+  canonical: SMALL_INTEGER
+
+MEDIUMINT:
+  canonical: INTEGER
+
+INT:
+  canonical: INTEGER
+
+INTEGER:
+  canonical: INTEGER
+
+BIGINT:
+  canonical: BIG_INTEGER
+
+# Decimal types
+DECIMAL:
+  canonical: DECIMAL
+  metadata:
+    precision: precision
+    scale: scale
+
+NUMERIC:
+  canonical: DECIMAL
+  metadata:
+    precision: precision
+    scale: scale
+
+# Floating point
+FLOAT:
+  canonical: FLOAT
+
+DOUBLE:
+  canonical: DOUBLE
+
+REAL:
+  canonical: DOUBLE
+
+# String types
+VARCHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+CHAR:
+  canonical: STRING
+  metadata:
+    length: length
+
+TEXT:
+  canonical: STRING
+  metadata:
+    length: unlimited
+
+TINYTEXT:
+  canonical: STRING
+  metadata:
+    max_length: 255
+
+MEDIUMTEXT:
+  canonical: STRING
+  metadata:
+    max_length: 16777215
+
+LONGTEXT:
+  canonical: STRING
+  metadata:
+    length: unlimited
+
+# Date and time
+DATE:
+  canonical: DATE
+
+TIME:
+  canonical: TIME
+
+DATETIME:
+  canonical: DATETIME
+
+TIMESTAMP:
+  canonical: TIMESTAMP
+
+YEAR:
+  canonical: SMALL_INTEGER
+  warning: "YEAR type converted to SMALL_INTEGER"
+
+# Binary
+BLOB:
+  canonical: BINARY
+  metadata:
+    length: unlimited
+
+TINYBLOB:
+  canonical: BINARY
+  metadata:
+    max_length: 255
+
+MEDIUMBLOB:
+  canonical: BINARY
+  metadata:
+    max_length: 16777215
+
+LONGBLOB:
+  canonical: BINARY
+  metadata:
+    length: unlimited
+
+BINARY:
+  canonical: BINARY
+  metadata:
+    length: length
+
+VARBINARY:
+  canonical: BINARY
+  metadata:
+    length: length
+
+# JSON (MySQL 5.7+)
+JSON:
+  canonical: JSON
+  portability: PARTIAL
+
+# Spatial types (non-portable)
+GEOMETRY:
+  canonical: BINARY
+  portability: NON_PORTABLE
+  warning: "GEOMETRY type is MySQL-specific; stored as binary"
+
+POINT:
+  canonical: BINARY
+  portability: NON_PORTABLE
+  warning: "POINT type is MySQL-specific; stored as binary"
+
+LINESTRING:
+  canonical: BINARY
+  portability: NON_PORTABLE
+  warning: "LINESTRING type is MySQL-specific; stored as binary"
+
+POLYGON:
+  canonical: BINARY
+  portability: NON_PORTABLE
+  warning: "POLYGON type is MySQL-specific; stored as binary"
+
+# Enums and Sets (non-portable)
+ENUM:
+  canonical: STRING
+  portability: NON_PORTABLE
+  warning: "ENUM converted to string; constraints must be recreated"
+
+SET:
+  canonical: STRING
+  portability: NON_PORTABLE
+  warning: "SET converted to string; constraints must be recreated"

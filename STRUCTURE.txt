@@ -1,0 +1,77 @@
+CLEAN FOLDER STRUCTURE (MINIMAL)
+================================
+
+DB_Migration_Engine/
+├── src/
+│   ├── pipeline/
+│   │   ├── migration_pipeline.py    (Unified pipeline orchestrator)
+│   │   └── __init__.py
+│   ├── core/                        (Core business logic)
+│   │   ├── models.py
+│   │   ├── extractor.py
+│   │   ├── canonical_form_converter.py
+│   │   ├── target_form_converter.py
+│   │   ├── dag_builder.py
+│   │   ├── fk_deferral.py
+│   │   ├── deferred_fk_registry.py
+│   │   ├── fk_sql_generator.py
+│   │   └── __init__.py
+│   ├── utils/                       (Utilities)
+│   │   ├── mapping_loader.py
+│   │   └── __init__.py
+│   ├── config/                      (Configuration)
+│   │   └── __init__.py
+│   └── __init__.py
+│
+├── docs/                            (Essential documentation)
+│   ├── INDEX.md                     (Navigation guide)
+│   ├── QUICK_START.md              (Getting started)
+│   ├── ARCHITECTURE.md             (System design)
+│   ├── PIPELINE_OVERVIEW.md        (Visual diagrams)
+│   ├── DATA_LOADING_GUIDE.md       (Phase 2 guide)
+│   ├── INTEGRATION_CHECKLIST.md    (Phase 2 checklist)
+│   ├── HANDOFF_GUIDE.md            (Handoff instructions)
+│   └── README.md                   (Docs guide)
+│
+├── examples/
+│   └── usage_examples.py            (Code examples)
+│
+├── tests/
+│   ├── unit/
+│   │   ├── test_conversion_pipeline.py
+│   │   ├── test_dag.py
+│   │   └── test_ddl_generation.py
+│   ├── integration/                 (Integration tests)
+│   └── __init__.py
+│
+├── canonical_form/
+│   └── rules/                       (Type mapping YAML files)
+│       ├── features.yaml
+│       ├── policy_template.yaml
+│       ├── source_mappings/
+│       │   ├── mssql.yaml
+│       │   ├── mysql.yaml
+│       │   ├── oracle.yaml
+│       │   └── postgres.yaml
+│       └── target_mappings/
+│           ├── mssql.yaml
+│           ├── mysql.yaml
+│           ├── oracle.yaml
+│           └── postgres.yaml
+│
+├── run_migration.py                 (CLI entry point)
+├── README.md                        (Project overview)
+├── requirements.txt                 (Python dependencies)
+└── tests/                           (Test suite)
+
+REMOVED:
+========
+X schema_extractor/              (Old folder - files moved to src/)
+X RESTRUCTURING_COMPLETE.md     (Redundant summary)
+X PROJECT_COMPLETION.md         (Redundant summary)
+X QUICK_REFERENCE.txt           (Redundant summary)
+X FINAL_SUMMARY.txt             (Redundant summary)
+X DELIVERY_SUMMARY.md           (Redundant summary)
+X RESTRUCTURING_SUMMARY.md      (Redundant summary)
+X README/ (old folder)          (Replaced by docs/)
+X FEATURE_MIGRATION_GUIDE.md    (Old documentation)
